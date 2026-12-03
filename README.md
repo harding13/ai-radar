@@ -37,3 +37,7 @@ Altri dettagli d'uso in [LEGGIMI.md](LEGGIMI.md).
 
 Le API locali accettano solo richieste dalla pagina dell'app (header dedicato + controllo di Host e Origin).
 I dati restano sul tuo PC, nella cartella `data/` (esclusa dal repository).
+
+## Licenza
+
+[MIT](LICENSE)
