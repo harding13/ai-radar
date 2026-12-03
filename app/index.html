@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Radar</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="icon.png" alt="" class="brand-logo">
+        <div>
+          <div class="brand-name">AI Radar</div>
+          <div class="brand-sub">il tuo giornale sull'AI</div>
+        </div>
+      </div>
+      <nav id="nav" class="nav"></nav>
+      <div class="side-section">
+        <div class="side-title">Tag</div>
+        <div id="tagList" class="tag-cloud"></div>
+      </div>
+      <div class="side-section">
+        <div class="side-title">Fonti</div>
+        <div id="sourceList" class="source-list"></div>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="topbar">
+        <div class="search">
+          <span class="ico" data-icon="search"></span>
+          <input id="search" type="search" placeholder="Cerca titoli, fonti, tag, note…  (/)" autocomplete="off">
+        </div>
+        <div id="filterChip" class="filter-chip" hidden></div>
+        <div class="top-actions">
+          <span id="status" class="status-text"></span>
+          <button class="btn ghost" id="btnRefresh" title="Aggiorna feed e inbox AI"><span class="ico" data-icon="refresh"></span><span>Aggiorna</span></button>
+          <button class="btn primary" id="btnAdd"><span class="ico" data-icon="plus"></span><span>Aggiungi</span></button>
+          <button class="btn icon ghost" id="btnSettings" title="Fonti e impostazioni"><span class="ico" data-icon="settings"></span></button>
+          <button class="btn icon ghost" id="btnTheme" title="Tema chiaro/scuro"><span class="ico" data-icon="moon"></span></button>
+        </div>
+      </header>
+      <div id="offline" class="offline" hidden>Il motore di AI Radar si è chiuso. Chiudi questa finestra e riavvia l'app.</div>
+      <section id="content" class="content"></section>
+    </main>
+  </div>
+
+  <!-- Lettore -->
+  <div id="reader" class="reader" hidden>
+    <div class="reader-backdrop" data-close></div>
+    <div class="reader-panel" role="dialog" aria-modal="true">
+      <div id="readerBody"></div>
+    </div>
+  </div>
+
+  <!-- Aggiungi contenuto -->
+  <dialog id="dlgAdd" class="dlg">
+    <form method="dialog" id="formAdd">
+      <div class="dlg-head">
+        <h2>Aggiungi contenuto</h2>
+        <button class="btn icon ghost" value="cancel" formnovalidate><span class="ico" data-icon="x"></span></button>
+      </div>
+      <div class="dlg-body add-grid">
+        <div class="add-fields">
+          <label><span>Link (articolo, video YouTube, post…) <span class="muted">— vuoto per una nota testuale</span></span>
+            <input name="url" type="url" placeholder="https://…" autocomplete="off">
+          </label>
+          <div id="addFetchState" class="muted small"></div>
+          <label>Titolo
+            <input name="title" required autocomplete="off">
+          </label>
+          <label>Riassunto / testo
+            <textarea name="summary" rows="4"></textarea>
+          </label>
+          <div class="row2">
+            <label>Tipo
+              <select name="type">
+                <option value="article">Articolo</option>
+                <option value="video">Video</option>
+                <option value="note">Nota</option>
+              </select>
+            </label>
+            <label>Stato
+              <select name="status">
+                <option value="later">Da vedere</option>
+                <option value="new">Nuovo</option>
+                <option value="done">Visto</option>
+              </select>
+            </label>
+          </div>
+          <label><span>Tag <span class="muted">(separati da virgola)</span></span>
+            <input name="tags" list="tagOptions" autocomplete="off" placeholder="es. agenti, claude, tutorial">
+          </label>
+          <label>Immagine anteprima (URL)
+            <input name="image" type="url" autocomplete="off">
+          </label>
+          <input name="source" type="hidden">
+          <input name="published" type="hidden">
+        </div>
+        <div class="add-preview">
+          <div class="side-title">Anteprima</div>
+          <div id="addPreview"></div>
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn ghost" value="cancel" formnovalidate>Annulla</button>
+        <button class="btn primary" id="btnAddSave" value="save">Salva</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Impostazioni / fonti -->
+  <dialog id="dlgSettings" class="dlg wide">
+    <div class="dlg-head">
+      <h2>Fonti e impostazioni</h2>
+      <button class="btn icon ghost" data-close-dialog><span class="ico" data-icon="x"></span></button>
+    </div>
+    <div class="dlg-body">
+      <form id="formFeed" class="feed-add">
+        <input name="feedUrl" placeholder="Feed RSS, sito web o canale YouTube (anche @nome)" required autocomplete="off">
+        <input name="feedName" placeholder="Nome (facoltativo)" autocomplete="off">
+        <button class="btn primary" type="submit"><span class="ico" data-icon="plus"></span><span>Aggiungi fonte</span></button>
+      </form>
+      <div id="feedAddState" class="muted small"></div>
+      <div id="feedList" class="feed-list"></div>
+
+      <div class="settings-grid">
+        <label class="check"><input type="checkbox" id="setAutoDone"> Segna come <b>visto</b> quando apro un contenuto</label>
+        <label class="check"><input type="checkbox" id="setHn"> Aggiungi le storie sull'AI più votate su <b>Hacker News</b> (i punteggi HN vengono letti comunque)</label>
+        <label>Aggiornamento automatico
+          <select id="setInterval">
+            <option value="0">Disattivato</option>
+            <option value="15">Ogni 15 minuti</option>
+            <option value="30">Ogni 30 minuti</option>
+            <option value="60">Ogni ora</option>
+          </select>
+        </label>
+        <label>Pulizia automatica dei contenuti da feed mai aperti
+          <select id="setPurge">
+            <option value="0">Mai</option>
+            <option value="30">Dopo 30 giorni</option>
+            <option value="60">Dopo 60 giorni</option>
+            <option value="120">Dopo 120 giorni</option>
+          </select>
+        </label>
+      </div>
+      <div class="settings-actions">
+        <button class="btn ghost" id="btnInbox"><span class="ico" data-icon="folder"></span><span>Apri cartella inbox AI</span></button>
+        <button class="btn ghost" id="btnExport"><span class="ico" data-icon="download"></span><span>Esporta backup</span></button>
+        <button class="btn ghost" id="btnTour"><span class="ico" data-icon="sparkle"></span><span>Rivedi il tour</span></button>
+      </div>
+    </div>
+  </dialog>
+
+  <datalist id="tagOptions"></datalist>
+  <div id="toasts" class="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>

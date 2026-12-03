@@ -1,0 +1,8 @@
+[
+  { "name": "OpenAI News", "url": "https://openai.com/news/rss.xml" },
+  { "name": "Google AI", "url": "https://blog.google/technology/ai/rss/" },
+  { "name": "The Verge · AI", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml" },
+  { "name": "AI4Business", "url": "https://www.ai4business.it/feed/" },
+  { "name": "Two Minute Papers", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbfYPyITQ-7l4upoX8nvctg" },
+  { "name": "Simone Rizzo", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbMlkb79E12CwveGAtdFj-A" }
+]

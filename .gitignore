@@ -1,0 +1,8 @@
+# dati personali: contenuti, note, profilo browser, log
+data/
+# contenuti lasciati dall'AI
+inbox/
+# collegamento con percorso assoluto (si ricrea al primo avvio)
+*.lnk
+# pacchetti generati
+*.zip
